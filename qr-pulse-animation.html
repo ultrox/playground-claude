@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Pulse Animation</title>
+  <style>
+    /* ========================================
+       CUSTOMIZABLE PROPERTIES
+       ======================================== */
+    :root {
+      /* === COLORS === */
+      --color-background: #1a1a2e;
+      --color-background-dark: #0f0f1a;
+      --color-background-darkest: #0a0a15;
+      --color-border: #2a2a4a;
+      --color-primary: 99, 102, 241;          /* RGB values for rgba() usage */
+      --color-primary-hex: #6366f1;
+      --color-secondary-hex: #8b5cf6;
+
+      /* === PHONE DIMENSIONS === */
+      --phone-width: 375px;
+      --phone-height: 812px;
+      --phone-border-radius: 50px;
+      --phone-border-width: 3px;
+      --notch-width: 150px;
+      --notch-height: 30px;
+
+      /* === CENTER CIRCLE === */
+      --center-circle-size: 120px;
+      --center-glow-spread: 3px;
+
+      /* === PULSE ANIMATION === */
+      --pulse-count: 5;
+      --pulse-initial-size: 100px;
+      --pulse-max-scale: 3.4;
+      --pulse-duration: 4.5s;
+      --pulse-delay-interval: 0.9s;          /* Time between each pulse start */
+      --pulse-border-width: 2px;
+      --pulse-initial-opacity: 0.8;
+      --pulse-mid-opacity: 0.4;
+
+      /* === GLOW RING ANIMATION === */
+      --glow-rotation-duration: 4s;
+
+      /* === PARTICLE ANIMATION === */
+      --particle-size: 4px;
+      --particle-float-duration: 6s;
+      --particle-float-distance: -20px;
+      --particle-opacity: 0.6;
+
+      /* === SCAN LINE ANIMATION === */
+      --scan-duration: 3.5s;
+      --scan-top-start: 30%;
+      --scan-top-end: 70%;
+    }
+
+    /* ========================================
+       BASE STYLES
+       ======================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--color-background);
+      font-family: system-ui, sans-serif;
+    }
+
+    /* ========================================
+       PHONE FRAME
+       ======================================== */
+    .phone {
+      width: var(--phone-width);
+      height: var(--phone-height);
+      background: linear-gradient(145deg, var(--color-background-dark) 0%, var(--color-background) 50%, var(--color-background-dark) 100%);
+      border-radius: var(--phone-border-radius);
+      border: var(--phone-border-width) solid var(--color-border);
+      box-shadow:
+        0 0 0 2px var(--color-background),
+        0 25px 50px rgba(0, 0, 0, 0.5),
+        inset 0 0 100px rgba(var(--color-primary), 0.03);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Notch */
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--notch-width);
+      height: var(--notch-height);
+      background: var(--color-background-darkest);
+      border-radius: 20px;
+    }
+
+    /* ========================================
+       PULSE ANIMATION
+       ======================================== */
+    .pulse-container {
+      position: relative;
+      width: 350px;
+      height: 350px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .pulse {
+      position: absolute;
+      width: var(--pulse-initial-size);
+      height: var(--pulse-initial-size);
+      border: var(--pulse-border-width) solid rgba(var(--color-primary), 0.6);
+      border-radius: 50%;
+      animation: pulse var(--pulse-duration) ease-out infinite;
+      opacity: 0;
+    }
+
+    .pulse:nth-child(1) { animation-delay: calc(var(--pulse-delay-interval) * 0); }
+    .pulse:nth-child(2) { animation-delay: calc(var(--pulse-delay-interval) * 1); }
+    .pulse:nth-child(3) { animation-delay: calc(var(--pulse-delay-interval) * 2); }
+    .pulse:nth-child(4) { animation-delay: calc(var(--pulse-delay-interval) * 3); }
+    .pulse:nth-child(5) { animation-delay: calc(var(--pulse-delay-interval) * 4); }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: var(--pulse-initial-opacity);
+        border-color: rgba(var(--color-primary), 0.8);
+      }
+      50% {
+        opacity: var(--pulse-mid-opacity);
+      }
+      100% {
+        transform: scale(var(--pulse-max-scale));
+        opacity: 0;
+        border-color: rgba(var(--color-primary), 0);
+      }
+    }
+
+    /* ========================================
+       CENTER CIRCLE
+       ======================================== */
+    .center-circle {
+      width: var(--center-circle-size);
+      height: var(--center-circle-size);
+      background: var(--color-primary-hex);
+      border-radius: 50%;
+      position: relative;
+      z-index: 10;
+      box-shadow:
+        0 0 30px rgba(var(--color-primary), 0.4),
+        0 0 60px rgba(var(--color-primary), 0.2);
+    }
+
+    /* Glow ring around center circle */
+    .center-circle::before {
+      content: '';
+      position: absolute;
+      inset: calc(var(--center-glow-spread) * -1);
+      border-radius: 50%;
+      background: linear-gradient(45deg, var(--color-primary-hex), var(--color-secondary-hex), var(--color-primary-hex));
+      z-index: -1;
+      animation: rotate-glow var(--glow-rotation-duration) linear infinite;
+    }
+
+    .center-circle::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--color-primary-hex);
+      z-index: -1;
+    }
+
+    @keyframes rotate-glow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ========================================
+       AMBIENT PARTICLES
+       ======================================== */
+    .particle {
+      position: absolute;
+      width: var(--particle-size);
+      height: var(--particle-size);
+      background: rgba(var(--color-primary), var(--particle-opacity));
+      border-radius: 50%;
+      animation: float var(--particle-float-duration) ease-in-out infinite;
+    }
+
+    .particle:nth-child(1) { top: 20%; left: 15%; animation-delay: 0s; }
+    .particle:nth-child(2) { top: 30%; right: 20%; animation-delay: 1s; }
+    .particle:nth-child(3) { bottom: 25%; left: 25%; animation-delay: 2s; }
+    .particle:nth-child(4) { bottom: 35%; right: 15%; animation-delay: 3s; }
+    .particle:nth-child(5) { top: 50%; left: 10%; animation-delay: 0.5s; }
+    .particle:nth-child(6) { top: 60%; right: 10%; animation-delay: 1.5s; }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: var(--particle-opacity);
+      }
+      50% {
+        transform: translateY(var(--particle-float-distance)) scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    /* ========================================
+       SCAN LINE
+       ======================================== */
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(var(--color-primary), 0.5), transparent);
+      animation: scan var(--scan-duration) ease-in-out infinite;
+      z-index: 5;
+    }
+
+    @keyframes scan {
+      0%, 100% {
+        top: var(--scan-top-start);
+        opacity: 0;
+      }
+      10% { opacity: 1; }
+      50% {
+        top: var(--scan-top-end);
+        opacity: 1;
+      }
+      90% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <!-- Ambient particles -->
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <!-- Scan line -->
+    <div class="scan-line"></div>
+
+    <!-- Pulse animation container -->
+    <div class="pulse-container">
+      <!-- Pulsing circles -->
+      <div class="pulse"></div>
+      <div class="pulse"></div>
+      <div class="pulse"></div>
+      <div class="pulse"></div>
+      <div class="pulse"></div>
+
+      <!-- Solid center circle -->
+      <div class="center-circle"></div>
+    </div>
+  </div>
+</body>
+</html>
